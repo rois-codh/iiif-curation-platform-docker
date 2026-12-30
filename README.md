@@ -1,5 +1,7 @@
 Docker setup for running all components of the [IIIF Curation Platform](http://codh.rois.ac.jp/iiif-curation-platform/) (ICP).
 
+This setup was originally developed at [IllDepence/iiif-curation-platform-docker](https://github.com/IllDepence/iiif-curation-platform-docker). Development continues in [this repository](https://github.com/rois-codh/iiif-curation-platform-docker).
+
 # Overview
 
 This repository contains scripts and configuration files for setting up an ICP instance with Docker containers.  
@@ -29,9 +31,34 @@ The setup script `setup.sh` retrieves all of the ICP components and configures t
 * `$ ./start.sh`: start the ICP
 * `$ ./stop.sh`: stop the ICP
 * `$ ./view_logs.sh`: output ICP logs to the terminal
-* `$ ./setup.sh`: reset everything (application code, configuration, containers)
-* `$ ./reset.sh`: reset containers (i.e application storage, but not configuration) (does not work with older Docker versions; verified with version 17.12.1)
+* `$ ./setup.sh`: reset application code, configuration and containers. The databases in the folder `data` are kept.
+* `$ docker compose exec canvasindexer python run_crawler.py`: update the search index now (this happens automatically every hour)
 * `$ docker restart <container_id>`: make configuration changes take effect
+
+### Updating
+
+Running `./setup.sh` replaces the configuration files in `JSONkeeper`, `Canvas-Indexer` and `Frontend`, so keep a copy of them if you have edited them there.
+
+* `$ ./stop.sh`
+* `$ git pull` (your `externalurl` and `start_port` in `setup.sh` have to be kept; use `git stash` before and `git stash pop` after if necessary)
+* `$ ./setup.sh`
+* `$ ./start.sh`
+
+#### From a version before 2.0.0
+
+Earlier versions did not keep the documents stored in JSONkeeper outside of the container. **Copy them before running `setup.sh`, or they are lost:**
+
+        $ ./stop.sh
+        $ mkdir -p data/jsonkeeper
+        $ docker compose cp jsonkeeper:/jsonkeeper/instance/keep.db data/jsonkeeper/keep.db
+
+If the last command reports that the file does not exist, your setup is older. In that case use:
+
+        $ cp JSONkeeper/jsonkeeper/keep.db data/jsonkeeper/keep.db
+
+Then continue with `git pull` as above. The search index is built anew after the start.
+
+**Note:** documents stored without an access token or login are deleted a week after their last update (`garbage_collection_age` in `JSONkeeper/config.ini`). This did not work in some earlier versions, so older documents of this kind may disappear after the update. To keep them, set `garbage_collection_interval = -1` in `setup/jk/config.ini` before running `setup.sh`.
 
 ### Proxy config examples
 
@@ -126,6 +153,10 @@ Let's assume you want to serve the bundle on `<your_host>/cp/...`, have therefor
 
 ### JSONkeeper & Canvas Indexer
 
+#### Local networks
+
+Canvas Indexer retrieves Curations from `externalurl`, even if that is a private address. If your Manifests or images are on *other* servers within a private network, set `allow_private_addresses = true` in the `crawler` section of `Canvas-Indexer/config.ini`.
+
 #### Database
 
-JSONkeeper and Canvas Indexer are configured to use a SQLite database by default. You can use other types of databases by just changing the configuration. The Docker containers are set up to support SQLite and PostgreSQL out of the box. If you use another type of database, you might need to add installation instructions for an additional Python database driver in the respective `Dockerfile` files (see [SQLAlchemy supported databases](http://docs.sqlalchemy.org/en/latest/core/engines.html#supported-databases)).
+JSONkeeper and Canvas Indexer are configured to use a SQLite database in the folder `data` by default. You can use other types of databases by just changing the configuration. The Docker containers are set up to support SQLite and PostgreSQL (`postgresql+psycopg2://...`) out of the box. If you use another type of database, you might need to add installation instructions for an additional Python database driver in the respective `Dockerfile` files (see [SQLAlchemy supported databases](http://docs.sqlalchemy.org/en/latest/core/engines.html#supported-databases)).

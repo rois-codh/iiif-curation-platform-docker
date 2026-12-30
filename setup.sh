@@ -5,6 +5,10 @@ externalurl=http://192.168.0.158/cp
 
 start_port=9001
 
+# released versions of JSONkeeper and Canvas Indexer to use
+jk_version=v2.0.0
+ci_version=v2.0.0
+
 jk_git_url="https://github.com/rois-codh/JSONkeeper.git"
 ci_git_url="https://github.com/rois-codh/Canvas-Indexer.git"
 cv_zip_url="https://codh.rois.ac.jp/software/download/IIIFCurationViewer_latest.zip"
@@ -39,8 +43,10 @@ exturlesc="${externalurl//\//\\/}"
 # - - - - - Jk and CI - - - - -
 rm -rf JSONkeeper
 rm -rf Canvas-Indexer
-git clone $jk_git_url
-git clone $ci_git_url
+git clone --depth 1 --branch $jk_version $jk_git_url || exit 1
+git clone --depth 1 --branch $ci_version $ci_git_url || exit 1
+# databases; kept when this script is run again
+mkdir -p data/jsonkeeper data/canvasindexer
 cp -rv setup/jk/.dockerignore setup/jk/* JSONkeeper
 cp -rv setup/ci/.dockerignore setup/ci/* Canvas-Indexer
 sed -i -E "s/server_url =.+/server_url = $exturlesc\/curation/" JSONkeeper/config.ini

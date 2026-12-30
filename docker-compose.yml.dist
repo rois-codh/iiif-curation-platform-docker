@@ -1,5 +1,3 @@
-version: '2'
-
 services:
   jsonkeeper:
     build: ./JSONkeeper
@@ -8,7 +6,7 @@ services:
     ports:
       - 'jkport:8000'
     volumes:
-      - ./JSONkeeper/jsonkeeper/keep.db:/jsonkeeper/jsonkeeper/keep.db
+      - ./data/jsonkeeper:/data
       - ./JSONkeeper/config.ini:/jsonkeeper/config.ini
       - ./JSONkeeper/gunicorn_config.py:/jsonkeeper/gunicorn_config.py
       - ./JSONkeeper/firebase-adminsdk.json:/jsonkeeper/firebase-adminsdk.json
@@ -20,7 +18,7 @@ services:
     ports:
       - 'ciport:8000'
     volumes:
-      - ./Canvas-Indexer/canvasindexer/index.db:/tmp/index.db
+      - ./data/canvasindexer:/data
       - ./Canvas-Indexer/gunicorn_config.py:/canvasindexer/gunicorn_config.py
       - ./Canvas-Indexer/config.ini:/canvasindexer/config.ini
 

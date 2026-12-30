@@ -1,5 +1,6 @@
 *.swp
 Canvas-Indexer
+data
 JSONkeeper
 Frontend/IIIFCurationViewer
 Frontend/IIIFCurationFinder

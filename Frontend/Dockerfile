@@ -1,5 +1,4 @@
-FROM nginx:1.11-alpine
-MAINTAINER Tarek Saier <tareksaier@gmail.com>
+FROM nginx:stable-alpine
 
 RUN rm -rf /usr/share/nginx/html/*
 RUN mkdir /usr/share/nginx/html/finder
